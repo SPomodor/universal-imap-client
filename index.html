@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Universal IMAP Client</title>
+    <link rel="icon" href="logo.ico" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div>
+            <h1>IMAP Client</h1>
+            <span id="accountCount">0 аккаунтов</span>
+          </div>
+          <button id="refreshButton" class="icon-button" data-i18n-title="refresh" title="Обновить">⟳</button>
+        </div>
+
+        <section class="sidebar-section folders-section">
+          <div class="section-title" data-i18n="folders">Папки</div>
+          <div id="folderList" class="nav-list empty-state">Выберите аккаунт</div>
+        </section>
+
+        <section class="sidebar-section accounts-section">
+          <div class="section-title" data-i18n="accounts">Аккаунты</div>
+          <input id="accountSearchInput" class="sidebar-search" type="search" data-i18n-placeholder="accountSearch" placeholder="Поиск аккаунта" />
+          <div id="accountList" class="nav-list empty-state">Аккаунты не добавлены</div>
+        </section>
+
+        <button id="addAccountButton" class="primary-button" data-i18n="addAccount">Добавить аккаунт</button>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <input id="searchInput" class="search-input" type="search" data-i18n-placeholder="mailSearch" placeholder="Поиск по письмам" />
+          <select id="languageSelect" class="language-select" aria-label="Language">
+            <option value="ru">RU</option>
+            <option value="en">EN</option>
+          </select>
+        </header>
+
+        <section class="content-grid">
+          <div class="message-list-panel">
+            <div class="panel-header">
+              <div>
+                <strong id="currentFolderName">Письма</strong>
+                <span id="messageCount">0</span>
+              </div>
+            </div>
+            <div id="messageList" class="message-list empty-state">Выберите папку для загрузки писем</div>
+          </div>
+
+          <article class="reader-panel">
+            <div id="readerHeader" class="reader-header">
+              <h2>Письмо не выбрано</h2>
+              <p>Выберите письмо из списка, чтобы открыть его содержимое.</p>
+            </div>
+            <iframe id="messageFrame" class="message-frame" sandbox=""></iframe>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <div id="accountModal" class="modal-backdrop hidden">
+      <form id="accountForm" class="modal">
+        <div class="modal-header">
+          <h2 data-i18n="addAccount">Добавить аккаунт</h2>
+          <button type="button" id="closeModalButton" class="icon-button" data-i18n-title="close" title="Закрыть">×</button>
+        </div>
+
+        <label class="field">
+          <span data-i18n="quickInput">Быстрый ввод</span>
+          <div class="quick-row">
+            <textarea id="quickInput" rows="3" placeholder="mail@example.com:password"></textarea>
+            <button type="button" id="firstmailButton" class="secondary-button" data-i18n="firstmailSettings">Настройки Firstmail</button>
+          </div>
+          <div id="quickPasswordChoice" class="password-choice hidden">
+            <span data-i18n="choosePasswordPart">Какую часть использовать как пароль?</span>
+            <div class="password-choice-buttons">
+              <button type="button" class="segment-button active" data-password-part="first" data-i18n="passwordPart1">Часть 1</button>
+              <button type="button" class="segment-button" data-password-part="second" data-i18n="passwordPart2">Часть 2</button>
+              <button type="button" id="autoDetectPasswordButton" class="segment-button auto-button" data-i18n="autoDetectPassword">Авто</button>
+            </div>
+          </div>
+        </label>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Email</span>
+            <input id="emailInput" type="email" required placeholder="mail@example.com" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="passwordInput" type="password" required data-i18n-placeholder="passwordPlaceholder" placeholder="Пароль или app password" />
+          </label>
+          <label class="field">
+            <span data-i18n="imapServer">IMAP сервер</span>
+            <input id="hostInput" type="text" required placeholder="imap.example.com" />
+          </label>
+          <label class="field">
+            <span data-i18n="port">Порт</span>
+            <input id="portInput" type="number" min="1" max="65535" value="993" required />
+          </label>
+          <label class="checkbox-field">
+            <input id="secureInput" type="checkbox" checked />
+            <span>SSL/TLS</span>
+          </label>
+          <label class="checkbox-field">
+            <input id="allowSelfSignedInput" type="checkbox" checked />
+            <span data-i18n="allowSelfSigned">Разрешить самоподписанный сертификат</span>
+          </label>
+        </div>
+
+        <div id="modalStatus" class="status-line"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="testAccountButton" class="secondary-button" data-i18n="test">Проверить</button>
+          <button type="submit" class="primary-button" data-i18n="save">Сохранить</button>
+        </div>
+      </form>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>
