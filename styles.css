@@ -151,7 +151,7 @@ button {
 
 .account-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 30px;
+  grid-template-columns: minmax(0, 1fr) 30px 58px;
   align-items: center;
   border-radius: 6px;
 }
@@ -177,6 +177,7 @@ button {
   white-space: nowrap;
 }
 
+.account-edit,
 .account-remove {
   width: 26px;
   height: 26px;
@@ -184,13 +185,35 @@ button {
   border-radius: 5px;
   color: var(--muted);
   text-align: center;
-  font-size: 16px;
+  background: transparent;
   line-height: 1;
+}
+
+.account-edit {
+  font-size: 14px;
+}
+
+.account-remove {
+  font-size: 16px;
+}
+
+.account-edit:hover {
+  background: rgba(23, 111, 214, 0.1);
+  color: var(--accent-strong);
 }
 
 .account-remove:hover {
   background: rgba(180, 35, 24, 0.1);
   color: var(--danger);
+}
+
+.account-remove.confirming {
+  width: 54px;
+  padding: 0 6px;
+  background: rgba(180, 35, 24, 0.1);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .nav-item {
@@ -298,6 +321,10 @@ button {
   width: 74px;
 }
 
+.topbar-button {
+  flex: 0 0 auto;
+}
+
 .field textarea {
   resize: vertical;
   min-height: 82px;
@@ -387,6 +414,18 @@ button {
   border-bottom: 1px solid var(--line);
 }
 
+.reader-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.reader-header-info {
+  min-width: 0;
+  flex: 1;
+}
+
 .reader-header h2 {
   margin: 0 0 8px;
   font-size: 21px;
@@ -395,6 +434,24 @@ button {
 
 .reader-header p {
   margin: 3px 0;
+}
+
+.reader-delete-button {
+  flex-shrink: 0;
+  padding: 0 14px;
+  min-height: 34px;
+  border: 1px solid rgba(180, 35, 24, 0.35);
+  border-radius: 6px;
+  background: rgba(180, 35, 24, 0.08);
+  color: var(--danger);
+  font-weight: 700;
+  font-size: 13px;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.reader-delete-button:hover {
+  background: var(--danger);
+  color: #fff;
 }
 
 .message-frame {
@@ -533,6 +590,18 @@ button {
   align-items: start;
 }
 
+.quick-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.protocol-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 14px 18px 0;
+}
+
 .password-choice {
   display: flex;
   align-items: center;
@@ -589,6 +658,11 @@ button {
   gap: 0 8px;
 }
 
+.smtp-field.hidden,
+.jmap-field.hidden {
+  display: none;
+}
+
 .checkbox-field {
   display: flex;
   align-items: center;
@@ -619,6 +693,10 @@ button {
 
 .modal-actions .primary-button {
   margin: 0;
+}
+
+.compose-modal {
+  width: min(640px, 100%);
 }
 
 @media (max-width: 1100px) {

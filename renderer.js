@@ -18,9 +18,37 @@ const IMAP_PRESETS = {
 const FIRSTMAIL_SETTINGS = {
   host: 'imap.firstmail.ltd',
   port: 993,
-  secure: true
+  secure: true,
+  smtpHost: 'smtp.firstmail.ltd',
+  smtpPort: 465,
+  smtpSecure: true
 };
 const FIRSTMAIL_DOMAINS = new Set(['bekommenmail.com']);
+const NOTLETTERS_SETTINGS = {
+  host: 'imap.notletters.com',
+  port: 993,
+  secure: true,
+  smtpHost: 'smtp.notletters.com',
+  smtpPort: 465,
+  smtpSecure: true
+};
+const NOTLETTERS_DOMAINS = new Set(['notletters.com', 'notletters.ltd', 'notletters.net']);
+const SMTP_PRESETS = {
+  'gmail.com': { smtpHost: 'smtp.gmail.com', smtpPort: 465, smtpSecure: true },
+  'googlemail.com': { smtpHost: 'smtp.gmail.com', smtpPort: 465, smtpSecure: true },
+  'yahoo.com': { smtpHost: 'smtp.mail.yahoo.com', smtpPort: 465, smtpSecure: true },
+  'yandex.ru': { smtpHost: 'smtp.yandex.ru', smtpPort: 465, smtpSecure: true },
+  'ya.ru': { smtpHost: 'smtp.yandex.ru', smtpPort: 465, smtpSecure: true },
+  'mail.ru': { smtpHost: 'smtp.mail.ru', smtpPort: 465, smtpSecure: true },
+  'bk.ru': { smtpHost: 'smtp.mail.ru', smtpPort: 465, smtpSecure: true },
+  'inbox.ru': { smtpHost: 'smtp.mail.ru', smtpPort: 465, smtpSecure: true },
+  'list.ru': { smtpHost: 'smtp.mail.ru', smtpPort: 465, smtpSecure: true },
+  'outlook.com': { smtpHost: 'smtp.office365.com', smtpPort: 587, smtpSecure: false },
+  'hotmail.com': { smtpHost: 'smtp.office365.com', smtpPort: 587, smtpSecure: false },
+  'live.com': { smtpHost: 'smtp.office365.com', smtpPort: 587, smtpSecure: false },
+  'icloud.com': { smtpHost: 'smtp.mail.me.com', smtpPort: 587, smtpSecure: false },
+  'rambler.ru': { smtpHost: 'smtp.rambler.ru', smtpPort: 465, smtpSecure: true }
+};
 
 const savedLanguage = localStorage.getItem('mailClientLanguage');
 const initialLanguage = savedLanguage || window.mailApi.systemLanguage || 'en';
@@ -34,6 +62,10 @@ const state = {
   selectedMessageUid: null,
   selectedMessage: null,
   quickPasswordPart: 'first',
+  editingAccountId: '',
+  accountProtocol: 'imap',
+  pendingDeleteAccountId: '',
+  pendingDeleteMessageUid: null,
   language: initialLanguage
 };
 
@@ -44,6 +76,8 @@ const translations = {
     accounts: 'Аккаунты',
     folders: 'Папки',
     addAccount: 'Добавить аккаунт',
+    editAccount: 'Редактировать аккаунт',
+    compose: 'Написать',
     accountSearch: 'Поиск аккаунта',
     mailSearch: 'Поиск по письмам',
     quickInput: 'Быстрый ввод',
@@ -51,9 +85,18 @@ const translations = {
     passwordPlaceholder: 'Пароль или app password',
     imapServer: 'IMAP сервер',
     port: 'Порт',
+    smtpServer: 'SMTP сервер',
+    smtpPort: 'SMTP порт',
+    jmapSessionUrl: 'JMAP session URL',
+    jmapAccountId: 'JMAP account ID',
+    jmapIdentityId: 'JMAP identity ID',
+    optionalPlaceholder: 'Необязательно',
     allowSelfSigned: 'Разрешить самоподписанный сертификат',
     test: 'Проверить',
     save: 'Сохранить',
+    send: 'Отправить',
+    subject: 'Тема',
+    messageBody: 'Сообщение',
     error: 'Ошибка',
     notification: 'Уведомление',
     accountsEmpty: 'Аккаунты не добавлены',
@@ -84,13 +127,25 @@ const translations = {
     from: 'От',
     to: 'Кому',
     firstmailApplied: 'Настройки Firstmail применены.',
+    notlettersSettings: 'Настройки Notletters',
+    notlettersApplied: 'Настройки Notletters применены.',
+    deleteMessage: 'Удалить',
+    deleteMessageConfirm: 'Удалить письмо?',
+    deletingMessage: 'Удаляем письмо...',
+    messageDeleted: 'Письмо удалено.',
+    messageDeleteFailed: 'Не удалось удалить письмо. Подробности показаны в уведомлении.',
     checkingConnection: 'Проверяем подключение...',
     connectionSuccess: 'Подключение успешно.',
     connectionFailed: 'Не удалось подключиться. Подробности показаны в уведомлении.',
     authFailed: 'Неверный логин или пароль.',
     savingAccount: 'Сохраняем аккаунт...',
     saveFailed: 'Не удалось сохранить аккаунт. Подробности показаны в уведомлении.',
+    sendingMessage: 'Отправляем письмо...',
+    messageSent: 'Письмо отправлено.',
+    sendFailed: 'Не удалось отправить письмо. Подробности показаны в уведомлении.',
     deleteAccount: 'Удалить аккаунт',
+    deleteConfirmShort: 'Удалить?',
+    editAccountTitle: 'Редактировать аккаунт',
     deleteAccountConfirm: 'Удалить аккаунт {email}?',
     appStartFailed: 'Не удалось запустить приложение',
     choosePasswordPart: 'Какую часть использовать как пароль?',
@@ -108,6 +163,8 @@ const translations = {
     accounts: 'Accounts',
     folders: 'Folders',
     addAccount: 'Add account',
+    editAccount: 'Edit account',
+    compose: 'Compose',
     accountSearch: 'Search accounts',
     mailSearch: 'Search mail',
     quickInput: 'Quick input',
@@ -115,9 +172,18 @@ const translations = {
     passwordPlaceholder: 'Password or app password',
     imapServer: 'IMAP server',
     port: 'Port',
+    smtpServer: 'SMTP server',
+    smtpPort: 'SMTP port',
+    jmapSessionUrl: 'JMAP session URL',
+    jmapAccountId: 'JMAP account ID',
+    jmapIdentityId: 'JMAP identity ID',
+    optionalPlaceholder: 'Optional',
     allowSelfSigned: 'Allow self-signed certificate',
     test: 'Test',
     save: 'Save',
+    send: 'Send',
+    subject: 'Subject',
+    messageBody: 'Message',
     error: 'Error',
     notification: 'Notification',
     accountsEmpty: 'No accounts added',
@@ -148,13 +214,25 @@ const translations = {
     from: 'From',
     to: 'To',
     firstmailApplied: 'Firstmail settings applied.',
+    notlettersSettings: 'Notletters settings',
+    notlettersApplied: 'Notletters settings applied.',
+    deleteMessage: 'Delete',
+    deleteMessageConfirm: 'Delete message?',
+    deletingMessage: 'Deleting message...',
+    messageDeleted: 'Message deleted.',
+    messageDeleteFailed: 'Could not delete message. Details are shown in the notification.',
     checkingConnection: 'Checking connection...',
     connectionSuccess: 'Connection successful.',
     connectionFailed: 'Could not connect. Details are shown in the notification.',
     authFailed: 'Invalid email or password.',
     savingAccount: 'Saving account...',
     saveFailed: 'Could not save account. Details are shown in the notification.',
+    sendingMessage: 'Sending message...',
+    messageSent: 'Message sent.',
+    sendFailed: 'Could not send message. Details are shown in the notification.',
     deleteAccount: 'Delete account',
+    deleteConfirmShort: 'Delete?',
+    editAccountTitle: 'Edit account',
     deleteAccountConfirm: 'Delete account {email}?',
     appStartFailed: 'Could not start the application',
     choosePasswordPart: 'Which part should be used as the password?',
@@ -178,6 +256,7 @@ const elements = {
   folderList: $('#folderList'),
   addAccountButton: $('#addAccountButton'),
   searchInput: $('#searchInput'),
+  composeButton: $('#composeButton'),
   languageSelect: $('#languageSelect'),
   currentFolderName: $('#currentFolderName'),
   messageCount: $('#messageCount'),
@@ -188,23 +267,43 @@ const elements = {
   accountModal: $('#accountModal'),
   accountForm: $('#accountForm'),
   closeModalButton: $('#closeModalButton'),
+  accountModalTitle: $('#accountModal .modal-header h2'),
   quickInput: $('#quickInput'),
   quickPasswordChoice: $('#quickPasswordChoice'),
   autoDetectPasswordButton: $('#autoDetectPasswordButton'),
   firstmailButton: $('#firstmailButton'),
+  notlettersButton: $('#notlettersButton'),
   emailInput: $('#emailInput'),
   passwordInput: $('#passwordInput'),
   hostInput: $('#hostInput'),
   portInput: $('#portInput'),
   secureInput: $('#secureInput'),
   allowSelfSignedInput: $('#allowSelfSignedInput'),
+  smtpHostInput: $('#smtpHostInput'),
+  smtpPortInput: $('#smtpPortInput'),
+  smtpSecureInput: $('#smtpSecureInput'),
+  jmapUrlInput: $('#jmapUrlInput'),
+  jmapAccountIdInput: $('#jmapAccountIdInput'),
+  jmapIdentityIdInput: $('#jmapIdentityIdInput'),
   testAccountButton: $('#testAccountButton'),
-  modalStatus: $('#modalStatus')
+  modalStatus: $('#modalStatus'),
+  composeModal: $('#composeModal'),
+  composeForm: $('#composeForm'),
+  closeComposeButton: $('#closeComposeButton'),
+  composeToInput: $('#composeToInput'),
+  composeSubjectInput: $('#composeSubjectInput'),
+  composeBodyInput: $('#composeBodyInput'),
+  composeStatus: $('#composeStatus')
 };
 
 function setStatus(message, type = '') {
   elements.modalStatus.textContent = message;
   elements.modalStatus.className = `status-line ${type}`.trim();
+}
+
+function setComposeStatus(message, type = '') {
+  elements.composeStatus.textContent = message;
+  elements.composeStatus.className = `status-line ${type}`.trim();
 }
 
 function t(key, params = {}) {
@@ -326,6 +425,10 @@ function guessImapSettings(email) {
     return FIRSTMAIL_SETTINGS;
   }
 
+  if (NOTLETTERS_DOMAINS.has(domain)) {
+    return NOTLETTERS_SETTINGS;
+  }
+
   return IMAP_PRESETS[domain] || {
     host: `imap.${domain}`,
     port: 993,
@@ -333,10 +436,49 @@ function guessImapSettings(email) {
   };
 }
 
+function guessSmtpSettings(email) {
+  const domain = email.split('@')[1]?.toLowerCase().trim();
+  if (!domain) return null;
+
+  if (FIRSTMAIL_DOMAINS.has(domain)) {
+    return FIRSTMAIL_SETTINGS;
+  }
+
+  if (NOTLETTERS_DOMAINS.has(domain)) {
+    return NOTLETTERS_SETTINGS;
+  }
+
+  return SMTP_PRESETS[domain] || {
+    smtpHost: `smtp.${domain}`,
+    smtpPort: 465,
+    smtpSecure: true
+  };
+}
+
 function applyImapSettings(settings) {
-  elements.hostInput.value = settings.host;
-  elements.portInput.value = settings.port;
-  elements.secureInput.checked = settings.secure;
+  if (settings.host) elements.hostInput.value = settings.host;
+  if (settings.port) elements.portInput.value = settings.port;
+  if (settings.secure !== undefined) elements.secureInput.checked = settings.secure;
+  if (settings.smtpHost) elements.smtpHostInput.value = settings.smtpHost;
+  if (settings.smtpPort) elements.smtpPortInput.value = settings.smtpPort;
+  if (settings.smtpSecure !== undefined) elements.smtpSecureInput.checked = settings.smtpSecure;
+}
+
+function setAccountProtocol(protocol) {
+  state.accountProtocol = protocol === 'jmap' ? 'jmap' : 'imap';
+  document.querySelectorAll('[data-protocol]').forEach((button) => {
+    button.classList.toggle('active', button.dataset.protocol === state.accountProtocol);
+  });
+  document.querySelectorAll('.smtp-field').forEach((node) => {
+    node.classList.toggle('hidden', state.accountProtocol === 'jmap');
+  });
+  document.querySelectorAll('.jmap-field').forEach((node) => {
+    node.classList.toggle('hidden', state.accountProtocol !== 'jmap');
+  });
+
+  elements.hostInput.required = state.accountProtocol === 'imap';
+  elements.smtpHostInput.required = state.accountProtocol === 'imap';
+  elements.jmapUrlInput.required = state.accountProtocol === 'jmap';
 }
 
 function renderPasswordChoice(parts) {
@@ -387,8 +529,10 @@ function parseQuickInput() {
 
   if (email) {
     elements.emailInput.value = email;
-    const settings = guessImapSettings(email);
-    if (settings) applyImapSettings(settings);
+    const imapSettings = guessImapSettings(email);
+    const smtpSettings = guessSmtpSettings(email);
+    if (imapSettings) applyImapSettings(imapSettings);
+    if (smtpSettings) applyImapSettings(smtpSettings);
   }
 
   elements.passwordInput.value = password;
@@ -396,25 +540,59 @@ function parseQuickInput() {
 
 function getAccountInput() {
   return {
+    protocol: state.accountProtocol,
     email: elements.emailInput.value.trim(),
     password: elements.passwordInput.value,
     host: elements.hostInput.value.trim(),
     port: Number(elements.portInput.value),
     secure: elements.secureInput.checked,
-    allowSelfSigned: elements.allowSelfSignedInput.checked
+    allowSelfSigned: elements.allowSelfSignedInput.checked,
+    smtpHost: elements.smtpHostInput.value.trim(),
+    smtpPort: Number(elements.smtpPortInput.value),
+    smtpSecure: elements.smtpSecureInput.checked,
+    jmapUrl: elements.jmapUrlInput.value.trim(),
+    jmapAccountId: elements.jmapAccountIdInput.value.trim(),
+    jmapIdentityId: elements.jmapIdentityIdInput.value.trim()
   };
 }
 
-function openAccountModal() {
+function openAccountModal(account = null) {
   elements.accountForm.reset();
+  state.editingAccountId = account?.id || '';
+  setAccountProtocol(account?.protocol || 'imap');
+  elements.accountModalTitle.textContent = state.editingAccountId ? t('editAccount') : t('addAccount');
+  elements.accountModalTitle.dataset.i18n = state.editingAccountId ? 'editAccount' : 'addAccount';
   elements.portInput.value = 993;
   elements.secureInput.checked = true;
   elements.allowSelfSignedInput.checked = true;
+  elements.smtpPortInput.value = 465;
+  elements.smtpSecureInput.checked = true;
   state.quickPasswordPart = 'first';
   renderPasswordChoice([]);
   setStatus('');
+
+  if (account) {
+    const smtpSettings = guessSmtpSettings(account.email) || {};
+    elements.quickInput.value = '';
+    elements.emailInput.value = account.email || '';
+    elements.passwordInput.value = '';
+    elements.passwordInput.placeholder = account.password ? '********' : t('passwordPlaceholder');
+    elements.hostInput.value = account.host || '';
+    elements.portInput.value = account.port || 993;
+    elements.secureInput.checked = account.secure !== false;
+    elements.allowSelfSignedInput.checked = account.allowSelfSigned === true;
+    elements.smtpHostInput.value = account.smtpHost || smtpSettings.smtpHost || '';
+    elements.smtpPortInput.value = account.smtpPort || smtpSettings.smtpPort || 465;
+    elements.smtpSecureInput.checked = account.smtpSecure !== undefined ? account.smtpSecure !== false : smtpSettings.smtpSecure !== false;
+    elements.jmapUrlInput.value = account.jmapUrl || '';
+    elements.jmapAccountIdInput.value = account.jmapAccountId || '';
+    elements.jmapIdentityIdInput.value = account.jmapIdentityId || '';
+  } else {
+    elements.passwordInput.placeholder = t('passwordPlaceholder');
+  }
+
   elements.accountModal.classList.remove('hidden');
-  elements.quickInput.focus();
+  (account ? elements.emailInput : elements.quickInput).focus();
 }
 
 function closeAccountModal() {
@@ -447,7 +625,10 @@ function renderAccounts() {
       <button class="account-switch" data-account-id="${account.id}" title="${escapeHtml(account.email)}">
         <span>${escapeHtml(account.email)}</span>
       </button>
-      <button class="account-remove" data-remove-account-id="${account.id}" title="${escapeHtml(t('deleteAccount'))}">×</button>
+      <button class="account-edit" data-edit-account-id="${account.id}" title="${escapeHtml(t('editAccount'))}">✎</button>
+      <button class="account-remove ${state.pendingDeleteAccountId === account.id ? 'confirming' : ''}" data-remove-account-id="${account.id}" title="${escapeHtml(t('deleteAccount'))}">
+        ${state.pendingDeleteAccountId === account.id ? escapeHtml(t('deleteConfirmShort')) : '×'}
+      </button>
     </div>
   `).join('');
 }
@@ -504,7 +685,7 @@ function renderMessages() {
 
   elements.messageList.className = 'message-list';
   elements.messageList.innerHTML = visibleMessages.map((message) => `
-    <button class="message-item ${message.uid === state.selectedMessageUid ? 'active' : ''}" data-message-uid="${message.uid}">
+    <button class="message-item ${message.uid === state.selectedMessageUid ? 'active' : ''}" data-message-uid="${escapeHtml(message.uid)}">
       <span class="message-subject">${escapeHtml(message.subject || t('noSubject'))}</span>
       <span class="message-meta">
         <span>${escapeHtml(message.from || t('unknownSender'))}</span>
@@ -526,11 +707,19 @@ function clearReader() {
 
 function renderReader(message) {
   state.selectedMessage = message;
+  state.pendingDeleteMessageUid = null;
   elements.readerHeader.innerHTML = `
-    <h2>${escapeHtml(message.subject || t('noSubject'))}</h2>
-    <p>${escapeHtml(t('from'))}: ${escapeHtml(message.from || t('unknown'))}</p>
-    <p>${escapeHtml(t('to'))}: ${escapeHtml(message.to || t('unknown'))}</p>
-    <p>${escapeHtml(formatDate(message.date))}</p>
+    <div class="reader-header-row">
+      <div class="reader-header-info">
+        <h2>${escapeHtml(message.subject || t('noSubject'))}</h2>
+        <p>${escapeHtml(t('from'))}: ${escapeHtml(message.from || t('unknown'))}</p>
+        <p>${escapeHtml(t('to'))}: ${escapeHtml(message.to || t('unknown'))}</p>
+        <p>${escapeHtml(formatDate(message.date))}</p>
+      </div>
+      <button class="reader-delete-button" id="deleteMessageButton" title="${escapeHtml(t('deleteMessage'))}">
+        ${escapeHtml(t('deleteMessage'))}
+      </button>
+    </div>
   `;
 
   const body = message.html || `<pre>${escapeHtml(message.text || '')}</pre>`;
@@ -547,9 +736,63 @@ function renderReader(message) {
           table { max-width: 100%; }
         </style>
       </head>
-      <body>${body}</body>
+      <body>${body}
+        <script>
+          (function() {
+            function handleLink(event) {
+              var link = event.target.closest ? event.target.closest('a') : null;
+              if (!link) return;
+              var href = link.href;
+              if (!href) return;
+              if (event.type === 'mousedown' && event.button !== 1) return;
+              event.preventDefault();
+              event.stopPropagation();
+              parent.postMessage({ type: 'open-external', url: href }, '*');
+            }
+            document.addEventListener('click', handleLink);
+            document.addEventListener('mousedown', handleLink);
+            document.addEventListener('auxclick', handleLink);
+          })();
+        </script>
+      </body>
     </html>
   `;
+}
+
+async function deleteMessage() {
+  if (!state.selectedAccountId || !state.selectedFolderPath || state.selectedMessageUid == null) return;
+
+  if (state.pendingDeleteMessageUid !== state.selectedMessageUid) {
+    state.pendingDeleteMessageUid = state.selectedMessageUid;
+    const button = document.getElementById('deleteMessageButton');
+    if (button) button.textContent = t('deleteMessageConfirm');
+    window.setTimeout(() => {
+      if (state.pendingDeleteMessageUid === state.selectedMessageUid) {
+        state.pendingDeleteMessageUid = null;
+        const btn = document.getElementById('deleteMessageButton');
+        if (btn) btn.textContent = t('deleteMessage');
+      }
+    }, 3000);
+    return;
+  }
+
+  state.pendingDeleteMessageUid = null;
+  const uidToDelete = state.selectedMessageUid;
+  showToast(t('deletingMessage'), 'notification');
+  try {
+    await window.mailApi.deleteMessage({
+      accountId: state.selectedAccountId,
+      folderPath: state.selectedFolderPath,
+      uid: uidToDelete
+    });
+    showToast(t('messageDeleted'), 'notification');
+    clearReader();
+    renderMessages();
+    await loadMessages();
+  } catch (error) {
+    showToast(t('messageDeleteFailed'));
+    showToast(getFriendlyErrorMessage(error));
+  }
 }
 
 async function loadAccounts() {
@@ -707,11 +950,17 @@ async function autoDetectPasswordPart() {
   }
 }
 
-elements.addAccountButton.addEventListener('click', openAccountModal);
+elements.addAccountButton.addEventListener('click', () => openAccountModal());
 elements.closeModalButton.addEventListener('click', closeAccountModal);
 
 elements.accountModal.addEventListener('click', (event) => {
   if (event.target === elements.accountModal) closeAccountModal();
+});
+
+elements.accountForm.addEventListener('click', (event) => {
+  const protocolButton = event.target.closest('[data-protocol]');
+  if (!protocolButton) return;
+  setAccountProtocol(protocolButton.dataset.protocol);
 });
 
 elements.quickInput.addEventListener('input', parseQuickInput);
@@ -727,13 +976,35 @@ elements.quickPasswordChoice.addEventListener('click', (event) => {
 elements.autoDetectPasswordButton.addEventListener('click', autoDetectPasswordPart);
 
 elements.emailInput.addEventListener('input', () => {
-  const settings = guessImapSettings(elements.emailInput.value);
-  if (settings) applyImapSettings(settings);
+  const imapSettings = guessImapSettings(elements.emailInput.value);
+  const smtpSettings = guessSmtpSettings(elements.emailInput.value);
+  if (imapSettings) applyImapSettings(imapSettings);
+  if (smtpSettings) applyImapSettings(smtpSettings);
 });
 
 elements.firstmailButton.addEventListener('click', () => {
   applyImapSettings(FIRSTMAIL_SETTINGS);
   setStatus(t('firstmailApplied'), 'success');
+});
+
+elements.notlettersButton.addEventListener('click', () => {
+  applyImapSettings(NOTLETTERS_SETTINGS);
+  setStatus(t('notlettersApplied'), 'success');
+});
+
+elements.readerHeader.addEventListener('click', async (event) => {
+  if (!event.target.closest('#deleteMessageButton')) return;
+  await deleteMessage();
+});
+
+window.addEventListener('message', async (event) => {
+  if (event.data?.type !== 'open-external') return;
+  if (!event.data.url) return;
+  try {
+    await window.mailApi.openExternal(event.data.url);
+  } catch (error) {
+    showToast(getFriendlyErrorMessage(error));
+  }
 });
 
 elements.testAccountButton.addEventListener('click', async () => {
@@ -752,7 +1023,10 @@ elements.accountForm.addEventListener('submit', async (event) => {
   setStatus(t('savingAccount'));
 
   try {
-    const account = await window.mailApi.addAccount(getAccountInput());
+    const accountInput = getAccountInput();
+    const account = state.editingAccountId
+      ? await window.mailApi.updateAccount(state.editingAccountId, accountInput)
+      : await window.mailApi.addAccount(accountInput);
     closeAccountModal();
     await loadAccounts();
     await selectAccount(account.id);
@@ -763,15 +1037,26 @@ elements.accountForm.addEventListener('submit', async (event) => {
 });
 
 elements.accountList.addEventListener('click', async (event) => {
+  const editButton = event.target.closest('[data-edit-account-id]');
+  if (editButton) {
+    const account = state.accounts.find((item) => item.id === editButton.dataset.editAccountId);
+    if (account) openAccountModal(account);
+    return;
+  }
+
   const removeButton = event.target.closest('[data-remove-account-id]');
   if (removeButton) {
     const account = state.accounts.find((item) => item.id === removeButton.dataset.removeAccountId);
     if (!account) return;
 
-    const confirmed = window.confirm(t('deleteAccountConfirm', { email: account.email }));
-    if (!confirmed) return;
+    if (state.pendingDeleteAccountId !== account.id) {
+      state.pendingDeleteAccountId = account.id;
+      renderAccounts();
+      return;
+    }
 
     const wasSelectedAccount = account.id === state.selectedAccountId;
+    state.pendingDeleteAccountId = '';
     await window.mailApi.removeAccount(account.id);
     await loadAccounts();
 
@@ -794,6 +1079,7 @@ elements.accountList.addEventListener('click', async (event) => {
 
   const button = event.target.closest('[data-account-id]');
   if (!button) return;
+  state.pendingDeleteAccountId = '';
   await selectAccount(button.dataset.accountId);
 });
 
@@ -808,7 +1094,57 @@ elements.folderList.addEventListener('click', async (event) => {
 elements.messageList.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-message-uid]');
   if (!button) return;
-  await loadMessage(Number(button.dataset.messageUid));
+  const rawUid = button.dataset.messageUid;
+  await loadMessage(/^\d+$/.test(rawUid) ? Number(rawUid) : rawUid);
+});
+
+elements.composeButton.addEventListener('click', () => {
+  if (!state.selectedAccountId) {
+    showToast(t('selectAccount'));
+    return;
+  }
+
+  elements.composeForm.reset();
+  setComposeStatus('');
+  elements.composeModal.classList.remove('hidden');
+  elements.composeToInput.focus();
+});
+
+elements.closeComposeButton.addEventListener('click', () => {
+  elements.composeModal.classList.add('hidden');
+});
+
+elements.composeModal.addEventListener('click', (event) => {
+  if (event.target === elements.composeModal) elements.composeModal.classList.add('hidden');
+});
+
+elements.composeForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  if (!state.selectedAccountId) {
+    showToast(t('selectAccount'));
+    return;
+  }
+
+  setComposeStatus(t('sendingMessage'));
+
+  try {
+    await window.mailApi.sendMessage({
+      accountId: state.selectedAccountId,
+      message: {
+        to: elements.composeToInput.value.trim(),
+        subject: elements.composeSubjectInput.value.trim(),
+        text: elements.composeBodyInput.value
+      }
+    });
+    setComposeStatus(t('messageSent'), 'success');
+    window.setTimeout(() => {
+      elements.composeModal.classList.add('hidden');
+    }, 500);
+  } catch (error) {
+    setComposeStatus(t('sendFailed'), 'error');
+    showToast(getFriendlyErrorMessage(error));
+  }
 });
 
 elements.refreshButton.addEventListener('click', async () => {

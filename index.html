@@ -35,6 +35,7 @@
       <main class="main-area">
         <header class="topbar">
           <input id="searchInput" class="search-input" type="search" data-i18n-placeholder="mailSearch" placeholder="Поиск по письмам" />
+          <button id="composeButton" class="secondary-button topbar-button" data-i18n="compose">Написать</button>
           <select id="languageSelect" class="language-select" aria-label="Language">
             <option value="ru">RU</option>
             <option value="en">EN</option>
@@ -57,7 +58,7 @@
               <h2>Письмо не выбрано</h2>
               <p>Выберите письмо из списка, чтобы открыть его содержимое.</p>
             </div>
-            <iframe id="messageFrame" class="message-frame" sandbox=""></iframe>
+            <iframe id="messageFrame" class="message-frame" sandbox="allow-scripts"></iframe>
           </article>
         </section>
       </main>
@@ -72,11 +73,19 @@
           <button type="button" id="closeModalButton" class="icon-button" data-i18n-title="close" title="Закрыть">×</button>
         </div>
 
+        <div class="protocol-tabs" role="group" aria-label="Protocol">
+          <button type="button" class="segment-button active" data-protocol="imap">IMAP</button>
+          <button type="button" class="segment-button" data-protocol="jmap">JMAP</button>
+        </div>
+
         <label class="field">
           <span data-i18n="quickInput">Быстрый ввод</span>
           <div class="quick-row">
             <textarea id="quickInput" rows="3" placeholder="mail@example.com:password"></textarea>
-            <button type="button" id="firstmailButton" class="secondary-button" data-i18n="firstmailSettings">Настройки Firstmail</button>
+            <div class="quick-buttons">
+              <button type="button" id="firstmailButton" class="secondary-button" data-i18n="firstmailSettings">Настройки Firstmail</button>
+              <button type="button" id="notlettersButton" class="secondary-button" data-i18n="notlettersSettings">Настройки Notletters</button>
+            </div>
           </div>
           <div id="quickPasswordChoice" class="password-choice hidden">
             <span data-i18n="choosePasswordPart">Какую часть использовать как пароль?</span>
@@ -113,6 +122,30 @@
             <input id="allowSelfSignedInput" type="checkbox" checked />
             <span data-i18n="allowSelfSigned">Разрешить самоподписанный сертификат</span>
           </label>
+          <label class="field smtp-field">
+            <span data-i18n="smtpServer">SMTP сервер</span>
+            <input id="smtpHostInput" type="text" placeholder="smtp.example.com" />
+          </label>
+          <label class="field smtp-field">
+            <span data-i18n="smtpPort">SMTP порт</span>
+            <input id="smtpPortInput" type="number" min="1" max="65535" value="465" />
+          </label>
+          <label class="checkbox-field smtp-field">
+            <input id="smtpSecureInput" type="checkbox" checked />
+            <span>SMTP SSL/TLS</span>
+          </label>
+          <label class="field jmap-field hidden">
+            <span data-i18n="jmapSessionUrl">JMAP session URL</span>
+            <input id="jmapUrlInput" type="url" placeholder="https://mail.example.com/.well-known/jmap" />
+          </label>
+          <label class="field jmap-field hidden">
+            <span data-i18n="jmapAccountId">JMAP account ID</span>
+            <input id="jmapAccountIdInput" type="text" data-i18n-placeholder="optionalPlaceholder" placeholder="Необязательно" />
+          </label>
+          <label class="field jmap-field hidden">
+            <span data-i18n="jmapIdentityId">JMAP identity ID</span>
+            <input id="jmapIdentityIdInput" type="text" data-i18n-placeholder="optionalPlaceholder" placeholder="Необязательно" />
+          </label>
         </div>
 
         <div id="modalStatus" class="status-line"></div>
@@ -120,6 +153,34 @@
         <div class="modal-actions">
           <button type="button" id="testAccountButton" class="secondary-button" data-i18n="test">Проверить</button>
           <button type="submit" class="primary-button" data-i18n="save">Сохранить</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="composeModal" class="modal-backdrop hidden">
+      <form id="composeForm" class="modal compose-modal">
+        <div class="modal-header">
+          <h2 data-i18n="compose">Написать</h2>
+          <button type="button" id="closeComposeButton" class="icon-button" data-i18n-title="close" title="Закрыть">×</button>
+        </div>
+
+        <label class="field">
+          <span data-i18n="to">Кому</span>
+          <input id="composeToInput" type="email" multiple required placeholder="mail@example.com" />
+        </label>
+        <label class="field">
+          <span data-i18n="subject">Тема</span>
+          <input id="composeSubjectInput" type="text" />
+        </label>
+        <label class="field">
+          <span data-i18n="messageBody">Сообщение</span>
+          <textarea id="composeBodyInput" rows="10" required></textarea>
+        </label>
+
+        <div id="composeStatus" class="status-line"></div>
+
+        <div class="modal-actions">
+          <button type="submit" class="primary-button" data-i18n="send">Отправить</button>
         </div>
       </form>
     </div>
